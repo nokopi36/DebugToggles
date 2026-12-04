@@ -32,6 +32,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.example.debugtoggles.AppSync
+import com.example.debugtoggles.navigation.NavigationModeController
 import com.example.debugtoggles.screen.KeepScreenOnController
 import com.example.debugtoggles.talkback.TalkBackController
 import kotlinx.coroutines.Dispatchers
@@ -41,10 +42,12 @@ class DebugToggleWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         TalkBackController.refresh(context)
+        NavigationModeController.refresh(context)
         provideContent {
             val keepOn by KeepScreenOnController.isOn.collectAsState()
             val talkBack by TalkBackController.isOn.collectAsState()
-            GlanceTheme { WidgetContent(keepOn, talkBack) }
+            val gesture by NavigationModeController.isGesture.collectAsState()
+            GlanceTheme { WidgetContent(keepOn, talkBack, gesture) }
         }
     }
 }
@@ -54,7 +57,7 @@ class DebugToggleWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun WidgetContent(keepOn: Boolean, talkBack: Boolean) {
+private fun WidgetContent(keepOn: Boolean, talkBack: Boolean, gesture: Boolean) {
     Row(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -66,6 +69,8 @@ private fun WidgetContent(keepOn: Boolean, talkBack: Boolean) {
         ToggleCell("画面ON", keepOn, actionRunCallback<ToggleKeepScreenOnAction>(), GlanceModifier.defaultWeight())
         Spacer(GlanceModifier.width(6.dp))
         ToggleCell("TalkBack", talkBack, actionRunCallback<ToggleTalkBackAction>(), GlanceModifier.defaultWeight())
+        Spacer(GlanceModifier.width(6.dp))
+        ToggleCell("ジェスチャー", gesture, actionRunCallback<ToggleNavigationModeAction>(), GlanceModifier.defaultWeight())
     }
 }
 
@@ -106,6 +111,15 @@ class ToggleTalkBackAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         TalkBackController.toggle(context).onFailure {
             toast(context, it.message ?: "TalkBack の切り替えに失敗しました")
+        }
+        AppSync.refresh(context)
+    }
+}
+
+class ToggleNavigationModeAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        NavigationModeController.toggle(context).onFailure {
+            toast(context, it.message ?: "ナビゲーションモードの切り替えに失敗しました")
         }
         AppSync.refresh(context)
     }

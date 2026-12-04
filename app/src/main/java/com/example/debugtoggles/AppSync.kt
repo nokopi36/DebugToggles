@@ -5,6 +5,7 @@ import android.content.Context
 import android.service.quicksettings.TileService
 import androidx.glance.appwidget.updateAll
 import com.example.debugtoggles.tile.KeepScreenOnTileService
+import com.example.debugtoggles.tile.NavigationModeTileService
 import com.example.debugtoggles.tile.TalkBackTileService
 import com.example.debugtoggles.widget.DebugToggleWidget
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,7 @@ object AppSync {
         listOf(
             KeepScreenOnTileService::class.java,
             TalkBackTileService::class.java,
+            NavigationModeTileService::class.java,
         ).forEach { cls ->
             runCatching { TileService.requestListeningState(app, ComponentName(app, cls)) }
         }

@@ -49,10 +49,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.debugtoggles.navigation.NavigationModeController
 import com.example.debugtoggles.screen.KeepScreenOnController
 import com.example.debugtoggles.shizuku.ShizukuShell
 import com.example.debugtoggles.talkback.TalkBackController
 import com.example.debugtoggles.tile.KeepScreenOnTileService
+import com.example.debugtoggles.tile.NavigationModeTileService
 import com.example.debugtoggles.tile.TalkBackTileService
 import com.example.debugtoggles.ui.AppTheme
 import kotlinx.coroutines.launch
@@ -78,6 +80,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         TalkBackController.refresh(this)
+        NavigationModeController.refresh(this)
         tick.intValue++
         AppSync.refresh(this)
     }
@@ -97,6 +100,7 @@ private fun MainScreen(tick: Int, onRefresh: () -> Unit) {
     val scope = rememberCoroutineScope()
     val keepOn by KeepScreenOnController.isOn.collectAsState()
     val talkBack by TalkBackController.isOn.collectAsState()
+    val gesture by NavigationModeController.isGesture.collectAsState()
     val overlayGranted = remember(tick) { KeepScreenOnController.canDrawOverlays(context) }
     val shizuku = remember(tick) { ShizukuShell.status() }
     val notificationGranted = remember(tick) {
@@ -140,6 +144,17 @@ private fun MainScreen(tick: Int, onRefresh: () -> Unit) {
                         AppSync.refresh(context)
                     }
                 }
+                ToggleRow(
+                    title = "ジェスチャーナビゲーション",
+                    description = "ON でジェスチャー、OFF で3ボタン。Shizuku 経由で cmd overlay を実行します",
+                    checked = gesture,
+                    enabled = shizuku == ShizukuShell.Status.READY,
+                ) {
+                    scope.launch {
+                        NavigationModeController.toggle(context).onFailure { message = it.message }
+                        AppSync.refresh(context)
+                    }
+                }
             }
 
             Section("セットアップ") {
@@ -178,6 +193,13 @@ private fun MainScreen(tick: Int, onRefresh: () -> Unit) {
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("「TalkBack」タイルを追加") }
+                    OutlinedButton(
+                        onClick = {
+                            requestAddTile(context, NavigationModeTileService::class.java,
+                                R.string.tile_gesture_nav, R.drawable.ic_gesture_nav) { message = it }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("「ジェスチャーナビ」タイルを追加") }
                 }
             }
 

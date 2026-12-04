@@ -2,5 +2,6 @@
     <string name="app_name">Debug Toggles</string>
     <string name="tile_keep_screen_on">画面常時ON</string>
     <string name="tile_talkback">TalkBack</string>
-    <string name="widget_description">画面常時ONとTalkBackをワンタップで切り替え</string>
+    <string name="tile_gesture_nav">ジェスチャーナビ</string>
+    <string name="widget_description">画面常時ON・TalkBack・ナビゲーションモードをワンタップで切り替え</string>
 </resources>
