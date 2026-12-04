@@ -15,7 +15,7 @@ Androidアプリのデバッグ用に、**画面常時ON** と **TalkBack ON/OFF
 ## セットアップ
 
 1. Android Studio でこのフォルダを開いてビルド・インストール
-   （Gradle Wrapper の jar は同梱していないので、Studio で開くか `gradle wrapper` で生成）
+   （コマンドラインなら `./gradlew installDebug`）
 2. アプリを開き「セットアップ」の各項目を許可
    - 他のアプリの上に重ねて表示
    - Shizuku（未導入なら Shizuku をインストールし、ワイヤレスデバッグ or adb で起動 → 権限を許可）
